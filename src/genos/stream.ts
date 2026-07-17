@@ -9,7 +9,8 @@
  */
 
 import { fetch as expoFetch } from "expo/fetch";
-import { CEREBRAS_BASE_URL, GENOS_MODEL, cerebrasKey } from "../config";
+import { GENOS_MODEL } from "../config";
+import { resolveGenerationSource } from "../solela/generation";
 import { SYSTEM_PROMPT } from "./generated/system-prompt";
 import { TOOLS_PROMPT_SECTION, TOOL_DEFS, executeTool, toolsAvailable } from "./tools/search";
 
@@ -136,14 +137,14 @@ async function streamRound(
   onDelta: (text: string) => void,
   signal?: AbortSignal,
 ): Promise<RoundResult> {
-  const apiKey = cerebrasKey.get();
-  if (!apiKey) throw new Error("No Cerebras API key set");
+  const source = resolveGenerationSource();
+  if (!source.token) throw new Error(source.missingCredentialMessage);
 
-  const res = await expoFetch(`${CEREBRAS_BASE_URL}/chat/completions`, {
+  const res = await expoFetch(`${source.baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${source.token}`,
     },
     body: JSON.stringify({
       model: GENOS_MODEL,
@@ -156,8 +157,8 @@ async function streamRound(
     signal,
   });
   if (res.status === 401 || res.status === 403) {
-    cerebrasKey.markRejected(apiKey);
-    throw new Error("Cerebras rejected the API key - enter a valid key");
+    source.onRejected();
+    throw new Error("Generation request was rejected - please sign in again.");
   }
   if (!res.ok || !res.body) {
     const detail = await res.text().catch(() => "");
