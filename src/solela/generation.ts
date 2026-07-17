@@ -16,6 +16,10 @@ import { solelaAuth } from "./auth";
 
 const SOLELA_API_URL = process.env.EXPO_PUBLIC_SOLELA_API_URL?.replace(/\/$/, "");
 
+/** True when generation routes through Solela — the app then needs no
+ * Cerebras key, so the shell must not show the BYOK KeyGate. */
+export const SOLELA_GENERATION_ENABLED = Boolean(SOLELA_API_URL);
+
 export interface GenerationSource {
   /** OpenAI-compatible base; `${baseUrl}/chat/completions` is called. */
   baseUrl: string;

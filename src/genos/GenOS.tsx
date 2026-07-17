@@ -22,6 +22,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cerebrasKey } from "../config";
+import { SOLELA_GENERATION_ENABLED } from "../solela/generation";
 import type { AppDef } from "./apps";
 import { APPS, DEFAULT_TILE, summonApp } from "./apps";
 import { genosLibrary } from "./library";
@@ -815,7 +816,8 @@ export default function GenOS() {
         />
       )}
 
-      {(keyStatus === "missing" || keyStatus === "rejected") && <KeyGate status={keyStatus} />}
+      {!SOLELA_GENERATION_ENABLED &&
+        (keyStatus === "missing" || keyStatus === "rejected") && <KeyGate status={keyStatus} />}
     </KeyboardAvoidingView>
   );
 }
