@@ -40,6 +40,20 @@ export function SolelaLoginGate() {
     }
   };
 
+  const signInGoogle = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      // On web this navigates the page to Google and returns; the gate
+      // flips on redirect back, so there's nothing more to do here.
+      await solelaAuth.signInWithGoogle();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Google sign-in failed.");
+      setBusy(false);
+    }
+  };
+
   return (
     <View
       style={{
@@ -121,6 +135,28 @@ export function SolelaLoginGate() {
         {busy && <ActivityIndicator size="small" color="#fff" />}
         <Text style={{ color: "#fff", fontSize: 15, fontWeight: "600" }}>
           {busy ? "Signing in…" : "Sign in"}
+        </Text>
+      </Pressable>
+
+      <Text style={{ fontSize: 12, color: t.ink3 }}>or</Text>
+
+      <Pressable
+        onPress={signInGoogle}
+        disabled={busy || !isSolelaConfigured}
+        style={({ pressed }) => ({
+          width: "100%",
+          maxWidth: 360,
+          alignItems: "center",
+          paddingVertical: 12,
+          borderRadius: 22,
+          borderWidth: 1,
+          borderColor: t.sep,
+          backgroundColor: t.group,
+          opacity: busy || !isSolelaConfigured ? 0.4 : pressed ? 0.8 : 1,
+        })}
+      >
+        <Text style={{ color: t.ink, fontSize: 15, fontWeight: "600" }}>
+          Continue with Google
         </Text>
       </Pressable>
 
