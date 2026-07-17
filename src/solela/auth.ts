@@ -8,6 +8,7 @@
  * comes from supabase-js, which persists and refreshes it for us.
  */
 import type { Session } from "@supabase/supabase-js";
+import { Platform } from "react-native";
 
 import { isSolelaConfigured, supabase } from "./supabase";
 
@@ -64,6 +65,37 @@ class SolelaAuthStore {
       password,
     });
     // onAuthStateChange applies the session; surface the error to the UI.
+    if (error) throw error;
+  }
+
+  /**
+   * Google OAuth — for accounts created with Google on solela.ai (which
+   * have no password, so signInWithPassword can't reach them).
+   *
+   * Web: supabase-js redirects the page to Google and back; on return,
+   * `detectSessionInUrl` (set for web in supabase.ts) consumes the session
+   * from the URL and onAuthStateChange flips the gate. The page navigates
+   * away, so there's nothing to await here.
+   *
+   * Native (Expo Go / a device build) needs an app URL scheme +
+   * expo-web-browser to capture the redirect — that's a follow-up; on
+   * native this throws a clear message so the button degrades gracefully
+   * rather than hanging.
+   *
+   * NOTE: the redirect origin (e.g. http://localhost:8099, or the app's
+   * production URL) must be in the Solela Supabase project's Auth →
+   * URL Configuration → Redirect URLs allowlist, or Supabase rejects it.
+   */
+  async signInWithGoogle(): Promise<void> {
+    if (Platform.OS !== "web") {
+      throw new Error("Google sign-in is currently available on web only. Use email + password on device.");
+    }
+    const redirectTo =
+      typeof window !== "undefined" ? window.location.origin : undefined;
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo },
+    });
     if (error) throw error;
   }
 
